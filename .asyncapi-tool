@@ -1,0 +1,16 @@
+{
+  "title": "Laravel AsyncAPI",
+  "description": "Laravel package for AsyncAPI 3.0.0 specification with PHP 8.3+ attributes and code generation. Automatically generate AsyncAPI specifications from your Laravel application using modern PHP attributes.",
+  "links": {
+    "websiteUrl": "https://github.com/drmmr763/laravel-asyncapi",
+    "docsUrl": "https://github.com/drmmr763/laravel-asyncapi#readme",
+    "repoUrl": "https://github.com/drmmr763/laravel-asyncapi"
+  },
+  "filters": {
+    "language": "php",
+    "technology": ["php", "laravel"],
+    "categories": ["code-generator"],
+    "hasCommercial": false
+  }
+}
+
