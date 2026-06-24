@@ -6,9 +6,14 @@ use App\Events\UserProfileUpdated;
 use App\Events\UserRegistered;
 use App\Models\User;
 use Drmmr763\AsyncApi\AsyncApi;
+use Illuminate\Console\Command;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Example Laravel Controller demonstrating AsyncAPI integration
@@ -48,7 +53,7 @@ class AsyncApiController extends Controller
      *
      * GET /api/asyncapi.yaml
      */
-    public function getSpecYaml(): \Illuminate\Http\Response
+    public function getSpecYaml(): Response
     {
         try {
             $yaml = $this->asyncApi->toYaml();
@@ -66,7 +71,7 @@ class AsyncApiController extends Controller
      *
      * GET /api/asyncapi/download?format=yaml
      */
-    public function downloadSpec(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\Response
+    public function downloadSpec(Request $request): BinaryFileResponse|Response
     {
         $format = $request->query('format', 'yaml');
 
@@ -86,7 +91,7 @@ class AsyncApiController extends Controller
      *
      * GET /api/asyncapi/docs
      */
-    public function renderDocs(): \Illuminate\Contracts\View\View
+    public function renderDocs(): View
     {
         $specUrl = route('asyncapi.json');
 
@@ -182,23 +187,23 @@ class ExampleRoutes
     public static function register(): void
     {
         // AsyncAPI specification endpoints
-        \Illuminate\Support\Facades\Route::get('/asyncapi.json', [AsyncApiController::class, 'getSpecJson'])
+        Route::get('/asyncapi.json', [AsyncApiController::class, 'getSpecJson'])
             ->name('asyncapi.json');
 
-        \Illuminate\Support\Facades\Route::get('/asyncapi.yaml', [AsyncApiController::class, 'getSpecYaml'])
+        Route::get('/asyncapi.yaml', [AsyncApiController::class, 'getSpecYaml'])
             ->name('asyncapi.yaml');
 
-        \Illuminate\Support\Facades\Route::get('/asyncapi/download', [AsyncApiController::class, 'downloadSpec'])
+        Route::get('/asyncapi/download', [AsyncApiController::class, 'downloadSpec'])
             ->name('asyncapi.download');
 
-        \Illuminate\Support\Facades\Route::get('/asyncapi/docs', [AsyncApiController::class, 'renderDocs'])
+        Route::get('/asyncapi/docs', [AsyncApiController::class, 'renderDocs'])
             ->name('asyncapi.docs');
 
         // User endpoints that trigger broadcast events
-        \Illuminate\Support\Facades\Route::post('/users/register', [UserController::class, 'register'])
+        Route::post('/users/register', [UserController::class, 'register'])
             ->name('users.register');
 
-        \Illuminate\Support\Facades\Route::patch('/users/{user}/profile', [UserController::class, 'updateProfile'])
+        Route::patch('/users/{user}/profile', [UserController::class, 'updateProfile'])
             ->name('users.update-profile')
             ->middleware('auth:sanctum');
     }
@@ -267,7 +272,7 @@ class CacheAsyncApiSpec
  * This makes your AsyncAPI spec available at:
  * https://yourapp.com/asyncapi.yaml
  */
-class GenerateAsyncApiCommand extends \Illuminate\Console\Command
+class GenerateAsyncApiCommand extends Command
 {
     protected $signature = 'app:generate-asyncapi-spec';
 

@@ -29,7 +29,7 @@ describe('Package Integration', function () {
     });
 
     it('can access asyncapi via facade', function () {
-        expect(\Drmmr763\AsyncApi\Facades\AsyncApi::getFacadeRoot())
+        expect(Drmmr763\AsyncApi\Facades\AsyncApi::getFacadeRoot())
             ->toBeInstanceOf(AsyncApi::class);
     });
 

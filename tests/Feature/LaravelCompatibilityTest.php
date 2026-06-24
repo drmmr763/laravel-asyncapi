@@ -1,16 +1,21 @@
 <?php
 
+use Drmmr763\AsyncApi\AnnotationScanner;
+use Drmmr763\AsyncApi\AsyncApi;
+use Drmmr763\AsyncApi\AsyncApiServiceProvider;
+use Drmmr763\AsyncApi\SpecificationBuilder;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 
 describe('Laravel Compatibility', function () {
     it('works with Laravel container', function () {
-        expect(app())->toBeInstanceOf(\Illuminate\Foundation\Application::class);
+        expect(app())->toBeInstanceOf(Application::class);
     });
 
     it('registers service provider correctly', function () {
         $providers = app()->getLoadedProviders();
-        expect($providers)->toHaveKey(\Drmmr763\AsyncApi\AsyncApiServiceProvider::class);
+        expect($providers)->toHaveKey(AsyncApiServiceProvider::class);
     });
 
     it('registers facade correctly', function () {
@@ -34,23 +39,23 @@ describe('Laravel Compatibility', function () {
     });
 
     it('can resolve dependencies from container', function () {
-        $scanner = app(\Drmmr763\AsyncApi\AnnotationScanner::class);
-        $builder = app(\Drmmr763\AsyncApi\SpecificationBuilder::class);
-        $asyncApi = app(\Drmmr763\AsyncApi\AsyncApi::class);
+        $scanner = app(AnnotationScanner::class);
+        $builder = app(SpecificationBuilder::class);
+        $asyncApi = app(AsyncApi::class);
 
-        expect($scanner)->toBeInstanceOf(\Drmmr763\AsyncApi\AnnotationScanner::class)
-            ->and($builder)->toBeInstanceOf(\Drmmr763\AsyncApi\SpecificationBuilder::class)
-            ->and($asyncApi)->toBeInstanceOf(\Drmmr763\AsyncApi\AsyncApi::class);
+        expect($scanner)->toBeInstanceOf(AnnotationScanner::class)
+            ->and($builder)->toBeInstanceOf(SpecificationBuilder::class)
+            ->and($asyncApi)->toBeInstanceOf(AsyncApi::class);
     });
 
     it('uses Laravel filesystem helpers', function () {
         $tempFile = sys_get_temp_dir().'/laravel_compat_test_'.uniqid().'.yaml';
 
         try {
-            \Drmmr763\AsyncApi\Facades\AsyncApi::exportToFile($tempFile, 'yaml');
+            Drmmr763\AsyncApi\Facades\AsyncApi::exportToFile($tempFile, 'yaml');
             expect(file_exists($tempFile))->toBeTrue();
             unlink($tempFile);
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             // It's OK if there are no annotations to export in this test
             expect($e->getMessage())->toContain('No AsyncAPI annotations found');
         }
@@ -58,11 +63,11 @@ describe('Laravel Compatibility', function () {
 
     it('works with Laravel service container binding', function () {
         app()->bind('test.asyncapi', function ($app) {
-            return $app->make(\Drmmr763\AsyncApi\AsyncApi::class);
+            return $app->make(AsyncApi::class);
         });
 
         $instance = app('test.asyncapi');
-        expect($instance)->toBeInstanceOf(\Drmmr763\AsyncApi\AsyncApi::class);
+        expect($instance)->toBeInstanceOf(AsyncApi::class);
     });
 
     it('supports Laravel config caching', function () {
@@ -74,7 +79,7 @@ describe('Laravel Compatibility', function () {
         // Package should be auto-discovered via composer.json extra.laravel
         $providers = config('app.providers', []);
         // In testing, provider is loaded via TestCase
-        expect(app()->getLoadedProviders())->toHaveKey(\Drmmr763\AsyncApi\AsyncApiServiceProvider::class);
+        expect(app()->getLoadedProviders())->toHaveKey(AsyncApiServiceProvider::class);
     });
 
     it('can publish configuration file', function () {
@@ -96,14 +101,14 @@ describe('Laravel Compatibility', function () {
 
     it('works with dependency injection in controllers', function () {
         // Simulate controller dependency injection
-        $controller = new class(app(\Drmmr763\AsyncApi\AsyncApi::class))
+        $controller = new class(app(AsyncApi::class))
         {
             public function __construct(
-                public \Drmmr763\AsyncApi\AsyncApi $asyncApi
+                public AsyncApi $asyncApi
             ) {}
         };
 
-        expect($controller->asyncApi)->toBeInstanceOf(\Drmmr763\AsyncApi\AsyncApi::class);
+        expect($controller->asyncApi)->toBeInstanceOf(AsyncApi::class);
     });
 
     it('supports Laravel testing helpers', function () {

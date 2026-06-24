@@ -2,6 +2,8 @@
 
 namespace Drmmr763\AsyncApi\Commands;
 
+use Drmmr763\AsyncApi\Exporters\JsonExporter;
+use Drmmr763\AsyncApi\Exporters\YamlExporter;
 use Drmmr763\AsyncApi\SpecificationBuilder;
 use Illuminate\Console\Command;
 
@@ -56,8 +58,8 @@ class ExportCommand extends Command
     protected function getExporter(string $format)
     {
         $exporterClass = match ($format) {
-            'json' => \Drmmr763\AsyncApi\Exporters\JsonExporter::class,
-            'yaml', 'yml' => \Drmmr763\AsyncApi\Exporters\YamlExporter::class,
+            'json' => JsonExporter::class,
+            'yaml', 'yml' => YamlExporter::class,
             default => throw new \InvalidArgumentException("Unsupported format: {$format}"),
         };
 

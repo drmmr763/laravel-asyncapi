@@ -69,7 +69,7 @@ describe('SpecificationBuilder', function () {
 
         // Should throw an exception when no annotations are found
         expect(fn () => $builder->build())
-            ->toThrow(\RuntimeException::class, 'No AsyncAPI annotations found in the scanned paths.');
+            ->toThrow(RuntimeException::class, 'No AsyncAPI annotations found in the scanned paths.');
     });
 
     it('builds specification with correct structure', function () {

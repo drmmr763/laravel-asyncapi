@@ -27,7 +27,7 @@ describe('Wrapper Objects', function () {
         );
 
         // Use reflection to call the protected method
-        $reflection = new \ReflectionClass($builder);
+        $reflection = new ReflectionClass($builder);
         $method = $reflection->getMethod('attributeToArray');
         $method->setAccessible(true);
 
@@ -60,7 +60,7 @@ describe('Wrapper Objects', function () {
         );
 
         // Use reflection to call the protected method
-        $reflection = new \ReflectionClass($builder);
+        $reflection = new ReflectionClass($builder);
         $method = $reflection->getMethod('attributeToArray');
         $method->setAccessible(true);
 
@@ -86,7 +86,7 @@ describe('Wrapper Objects', function () {
         $reference = new Reference(ref: '#/components/schemas/User');
 
         // Use reflection to call the protected method
-        $reflection = new \ReflectionClass($builder);
+        $reflection = new ReflectionClass($builder);
         $method = $reflection->getMethod('attributeToArray');
         $method->setAccessible(true);
 

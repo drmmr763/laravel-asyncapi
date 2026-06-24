@@ -3,6 +3,8 @@
 namespace Drmmr763\AsyncApi\Tests;
 
 use Drmmr763\AsyncApi\AsyncApiServiceProvider;
+use Drmmr763\AsyncApi\Facades\AsyncApi;
+use Illuminate\Foundation\Application;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 class TestCase extends Orchestra
@@ -15,7 +17,7 @@ class TestCase extends Orchestra
     /**
      * Get package providers.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return array<int, class-string>
      */
     protected function getPackageProviders($app): array
@@ -28,7 +30,7 @@ class TestCase extends Orchestra
     /**
      * Define environment setup.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      */
     protected function getEnvironmentSetUp($app): void
     {
@@ -51,13 +53,13 @@ class TestCase extends Orchestra
     /**
      * Define package aliases.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return array<string, class-string>
      */
     protected function getPackageAliases($app): array
     {
         return [
-            'AsyncApi' => \Drmmr763\AsyncApi\Facades\AsyncApi::class,
+            'AsyncApi' => AsyncApi::class,
         ];
     }
 }

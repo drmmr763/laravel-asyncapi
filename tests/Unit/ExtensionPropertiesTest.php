@@ -22,7 +22,7 @@ describe('Extension Properties', function () {
         );
 
         // Use reflection to call the protected method
-        $reflection = new \ReflectionClass($builder);
+        $reflection = new ReflectionClass($builder);
         $method = $reflection->getMethod('attributeToArray');
         $method->setAccessible(true);
 
@@ -50,7 +50,7 @@ describe('Extension Properties', function () {
         );
 
         // Use reflection to call the protected method
-        $reflection = new \ReflectionClass($builder);
+        $reflection = new ReflectionClass($builder);
         $method = $reflection->getMethod('attributeToArray');
         $method->setAccessible(true);
 

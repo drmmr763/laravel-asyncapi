@@ -1,7 +1,9 @@
 <?php
 
+use Drmmr763\AsyncApi\AnnotationScanner;
 use Drmmr763\AsyncApi\AsyncApi;
 use Drmmr763\AsyncApi\Facades\AsyncApi as AsyncApiFacade;
+use Drmmr763\AsyncApi\Tests\Fixtures\TestAsyncApiSpec;
 
 describe('Full Integration', function () {
     it('can scan, build, and export complete workflow', function () {
@@ -42,12 +44,12 @@ describe('Full Integration', function () {
     });
 
     it('can handle fixtures correctly', function () {
-        $scanner = app(\Drmmr763\AsyncApi\AnnotationScanner::class);
+        $scanner = app(AnnotationScanner::class);
         $annotations = $scanner->scan();
 
         // Should find our test fixtures
         expect($annotations)->toBeArray();
-        expect($annotations)->toHaveKey(\Drmmr763\AsyncApi\Tests\Fixtures\TestAsyncApiSpec::class);
+        expect($annotations)->toHaveKey(TestAsyncApiSpec::class);
     });
 
     it('builds specification from fixtures', function () {
