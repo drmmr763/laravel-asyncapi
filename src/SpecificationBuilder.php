@@ -111,7 +111,82 @@ class SpecificationBuilder
             $spec['components'] = $this->buildComponents($asyncApi->components);
         }
 
+        // Merge standalone #[Channel] / #[Message] annotations declared on
+        // individual classes (e.g. Laravel broadcast events) into the spec.
+        $this->mergeStandaloneAnnotations($spec, $scannedClasses);
+
         return $spec;
+    }
+
+    /**
+     * Merge standalone #[Channel] and #[Message] attributes that are declared
+     * directly on scanned classes (rather than on the main #[AsyncApi] root)
+     * into the channels and components.messages sections of the spec.
+     */
+    protected function mergeStandaloneAnnotations(array &$spec, array $scannedClasses): void
+    {
+        foreach ($scannedClasses as $annotations) {
+            $channelAttrs = $this->filterAttributes($annotations, 'Channel');
+            $messageAttrs = $this->filterAttributes($annotations, 'Message');
+
+            foreach ($messageAttrs as $message) {
+                if (! ($message->name ?? null)) {
+                    continue;
+                }
+
+                $spec['components']['messages'][$message->name] = $this->attributeToArray($message);
+            }
+
+            foreach ($channelAttrs as $channel) {
+                if (! ($channel->address ?? null)) {
+                    continue;
+                }
+
+                $channelSpec = $this->attributeToArray($channel);
+
+                foreach ($messageAttrs as $message) {
+                    if (! ($message->name ?? null)) {
+                        continue;
+                    }
+
+                    $channelSpec['messages'][$message->name] = [
+                        '$ref' => '#/components/messages/'.$message->name,
+                    ];
+
+                    // Synthesize a receive operation binding the message to the
+                    // channel. AsyncAPI 3 tooling (and code generators such as
+                    // Modelina) only emit payload models for messages that are
+                    // referenced by an operation, so a channel + message pair
+                    // is not enough on its own.
+                    $spec['operations']['receive'.$message->name] = [
+                        'action' => 'receive',
+                        'channel' => ['$ref' => '#/channels/'.$channel->address],
+                        'messages' => [
+                            ['$ref' => '#/channels/'.$channel->address.'/messages/'.$message->name],
+                        ],
+                    ];
+                }
+
+                $spec['channels'][$channel->address] = $channelSpec;
+            }
+        }
+    }
+
+    /**
+     * Pluck the attribute objects of a given annotation type from a scanned
+     * class's annotation list.
+     */
+    protected function filterAttributes(array $annotations, string $type): array
+    {
+        $attributes = [];
+
+        foreach ($annotations as $annotation) {
+            if (($annotation['type'] ?? null) === $type) {
+                $attributes[] = $annotation['attribute'];
+            }
+        }
+
+        return $attributes;
     }
 
     /**
