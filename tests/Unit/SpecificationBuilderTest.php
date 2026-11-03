@@ -88,3 +88,25 @@ describe('SpecificationBuilder', function () {
         expect($spec['asyncapi'])->toBe('3.0.0');
     });
 });
+
+describe('SpecificationBuilder shared channels', function () {
+    it('keeps every message on a channel declared by several classes', function () {
+        $scanner = new AnnotationScanner([__DIR__.'/../Fixtures']);
+        $spec = (new SpecificationBuilder($scanner))->build();
+
+        expect(array_keys($spec['channels']['staff']['messages']))
+            ->toEqualCanonicalizing(['FirstSharedChannelEvent', 'SecondSharedChannelEvent']);
+    });
+
+    it('leaves no operation pointing at a message its channel lost', function () {
+        $scanner = new AnnotationScanner([__DIR__.'/../Fixtures']);
+        $spec = (new SpecificationBuilder($scanner))->build();
+
+        foreach (['FirstSharedChannelEvent', 'SecondSharedChannelEvent'] as $name) {
+            $ref = $spec['operations']['receive'.$name]['messages'][0]['$ref'];
+
+            expect($ref)->toBe('#/channels/staff/messages/'.$name)
+                ->and($spec['channels']['staff']['messages'])->toHaveKey($name);
+        }
+    });
+});

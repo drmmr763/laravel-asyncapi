@@ -167,6 +167,16 @@ class SpecificationBuilder
                     ];
                 }
 
+                // Several classes may declare the same channel (a group
+                // channel shared by many events). Keep the messages earlier
+                // classes put on it rather than replacing the channel, or
+                // their operations are left pointing at messages that no
+                // longer exist.
+                $channelSpec['messages'] = array_merge(
+                    $spec['channels'][$channel->address]['messages'] ?? [],
+                    $channelSpec['messages'] ?? [],
+                );
+
                 $spec['channels'][$channel->address] = $channelSpec;
             }
         }
